@@ -10,6 +10,7 @@ import com.softsmith.eduManage.DTO.StudentRequestDto;
 import com.softsmith.eduManage.DTO.StudentResponseDto;
 import com.softsmith.eduManage.DTO.UpdateStudentRequestDto;
 import com.softsmith.eduManage.DTO.UpdateStudentResponseDto;
+import com.softsmith.eduManage.ExceptionHandler.ResourceNotFoundException;
 
 import Entity.StudentEntity;
 import Repository.StudentRepository;
@@ -39,12 +40,16 @@ public StudentResponseDto createStudent(StudentRequestDto studentRequestDto) {
 
 
 public StudentResponseDto retriveStudent(Long id) {
-	 Optional<StudentEntity> studentResponse =studentRepository.findByIdAndDeletedIsFalse(id);
+	 //Optional<StudentEntity> studentResponse =studentRepository.findByIdAndDeletedIsFalse(id);
 //	 if(studentResponse.isPresent()) {
 //		 return mapToDto(studentResponse.get());
 //	 }
 //	return null;
-	 return mapToDto(studentResponse.get());
+	 StudentEntity studentResp = studentRepository
+			 .findById(id)
+			 .orElseThrow(() -> new ResourceNotFoundException("student with id " +id+ "not found"));
+	 
+	 return mapToDto(studentResp);
 }
 
 
