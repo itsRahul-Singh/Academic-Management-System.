@@ -13,5 +13,6 @@ public interface StudentRepository extends JpaRepository<StudentEntity, Long> {
 	
 	Optional<StudentEntity> findByIdAndDeletedIsFalse(Long id);
 	List<StudentEntity> findByDeletedIsFalse();
+	Boolean existsByEmail(String emailId);
 
 }

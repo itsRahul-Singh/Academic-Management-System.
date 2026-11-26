@@ -10,6 +10,7 @@ import com.softsmith.eduManage.DTO.StudentRequestDto;
 import com.softsmith.eduManage.DTO.StudentResponseDto;
 import com.softsmith.eduManage.DTO.UpdateStudentRequestDto;
 import com.softsmith.eduManage.DTO.UpdateStudentResponseDto;
+import com.softsmith.eduManage.ExceptionHandler.DuplicateResourceException;
 import com.softsmith.eduManage.ExceptionHandler.ResourceNotFoundException;
 
 import Entity.StudentEntity;
@@ -29,8 +30,9 @@ public class StudentService {
 public StudentResponseDto createStudent(StudentRequestDto studentRequestDto) {
 	StudentEntity studentEntity = mapToEntity(studentRequestDto);
 	
-	studentEntity.setCreatedAt(LocalDateTime.now());
-	studentEntity.setUpdatedAt(LocalDateTime.now());
+	if(emailExists(studentEntity)) {
+		throw new DuplicateResourceException("Student with email" + studentEntity.getEmail() + "already exists");
+	}
 	
 	StudentEntity studentResponse = studentRepository.save(studentEntity);
 	
@@ -118,6 +120,8 @@ private StudentEntity mapToEntity(StudentRequestDto studentRequestDto) {
 	studentEntity.setEmail(studentRequestDto.getEmail());
 	studentEntity.setRollNo(studentRequestDto.getRollNo());
 	studentEntity.setCourse(studentRequestDto.getCourse());
+	studentEntity.setCreatedAt(LocalDateTime.now());
+	studentEntity.setUpdatedAt(LocalDateTime.now());
 	
 	studentEntity.setDeleted(false);
 	return studentEntity;
@@ -151,6 +155,10 @@ private UpdateStudentResponseDto mapToUpdateDto(StudentEntity savedStudent) {
 	studentResponseDto.setUpdatedAt(savedStudent.getUpdatedAt());
 	
 	return studentResponseDto;
+}
+
+private boolean emailExists(StudentEntity studentEntity) {
+	return studentRepository.existsByEmail(studentEntity.getEmail());
 }
 
 

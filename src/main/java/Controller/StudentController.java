@@ -45,9 +45,6 @@ public class StudentController {
 	public ResponseEntity<StudentResponseDto> getStudent(@PathVariable Long id){
 		StudentResponseDto studentResponse =studentService.retriveStudent(id);
 		
-		if(studentResponse == null) {
-			return ResponseEntity.status(HttpStatus.NOT_FOUND).body(null);
-		}
 		return ResponseEntity.ok(studentResponse);
 	}
 	
