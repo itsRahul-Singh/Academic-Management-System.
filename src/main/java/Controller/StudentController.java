@@ -62,21 +62,21 @@ public class StudentController {
 	public ResponseEntity<UpdateStudentResponseDto> updateStudent(@PathVariable Long id, @RequestBody UpdateStudentRequestDto studentReq){
 		UpdateStudentResponseDto updatedStudent = studentService.updateStudent(id,studentReq);
 		
-		if(updatedStudent == null) {
-			return ResponseEntity.notFound().build();
-		}
+//		if(updatedStudent == null) {
+//			return ResponseEntity.notFound().build();
+//		}
 		return ResponseEntity.ok(updatedStudent);		
 	}
 	
 	@DeleteMapping("/delete/{id}")
 	public ResponseEntity<String> deleteStudent(@PathVariable Long id) {
-		Boolean isDeleted = studentService.deleteStudent(id);
+		studentService.deleteStudent(id);
 		
-		if(!isDeleted) {
-			return ResponseEntity.notFound().build();
-		}
+//		if(!isDeleted) {
+//			return ResponseEntity.notFound().build();
+//		}
 		
-		return ResponseEntity.ok("Record Deleted");
+		return ResponseEntity.noContent().build();
 	}
 	
 	@PatchMapping("soft-delete/{id}")

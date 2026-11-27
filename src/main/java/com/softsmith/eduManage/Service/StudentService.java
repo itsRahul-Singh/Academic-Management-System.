@@ -64,34 +64,34 @@ public List<StudentEntity> retriveAllStudent() {
 
 
 public UpdateStudentResponseDto updateStudent(Long id, UpdateStudentRequestDto studentReq) {
-	Optional<StudentEntity> existingStudent = 
-			studentRepository.findByIdAndDeletedIsFalse(id);
+	StudentEntity existingStudent = studentRepository
+			.findByIdAndDeletedIsFalse(id)
+			.orElseThrow(() ->
+			new ResourceNotFoundException("Student with id"+ id + "not found"));
 	
-	if(existingStudent.isEmpty()) {
-		return null;
-	}
+	existingStudent.setName(studentReq.getName());
+	existingStudent.setRollNo(studentReq.getRollNo());
+	existingStudent.setAge(studentReq.getAge());
+	existingStudent.setUpdatedAt(LocalDateTime.now());
+	existingStudent.setCourse(studentReq.getCourse());
 	
-	StudentEntity studentToUpdate = existingStudent.get();
-	studentToUpdate.setName(studentReq.getName());
-	studentToUpdate.setRollNo(studentReq.getRollNo());
-	studentToUpdate.setAge(studentReq.getAge());
-	studentToUpdate.setUpdatedAt(LocalDateTime.now());
-	studentToUpdate.setCourse(studentReq.getCourse());
-	
-	StudentEntity savedStudent = studentRepository.save(studentToUpdate);
+	StudentEntity savedStudent = studentRepository.save(existingStudent);
 	
 	return mapToUpdateDto(savedStudent);
 }
 
 
 
-public Boolean deleteStudent(Long id) {
-	Boolean isExists = studentRepository.existsById(id);
+public void deleteStudent(Long id) {
+	StudentEntity studentToBeDeleted = studentRepository
+			.findById(id)
+			.orElseThrow(() -> 
+			new ResourceNotFoundException("student with id " + id + "not found") );
 	
-	if(!isExists) return false;
+//	if(!isExists) return false;
 	
-	studentRepository.deleteById(id);
-	return true;
+	studentRepository.delete(studentToBeDeleted);
+	
 }
 
 
